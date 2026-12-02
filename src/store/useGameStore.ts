@@ -37,6 +37,8 @@ export interface Visit {
   level?: ReactionLevel
   /** saindo depois de um "Agora não" (despedida carinhosa) */
   declined?: boolean
+  /** saindo porque o jogador fechou o ateliê (volta quando abrir; o pedido aceito fica guardado) */
+  closing?: boolean
 }
 
 /** Progresso na vila, salvo no aparelho */
@@ -132,6 +134,7 @@ export function defaultSettings(): Settings {
     // respeita a preferência do sistema na primeira vez
     reduceMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     vibration: true,
+    atelierOpen: true,
   }
 }
 
@@ -143,6 +146,11 @@ export interface Settings {
   wheelAlwaysOn: boolean
   reduceMotion: boolean
   vibration: boolean
+  /**
+   * Modo de jogo: ateliê aberto (modo vila: os bichinhos batem à porta com encomendas)
+   * ou fechado (modo livre: ninguém aparece, só você e a argila)
+   */
+  atelierOpen: boolean
 }
 
 interface GameState {
@@ -188,6 +196,8 @@ interface GameState {
   deliveredTo: AnimalId | null
   /** cartão do pedido aberto pelo botão do topo */
   orderOpen: boolean
+  /** bilhetinho do pedido escondido pelo jogador (volta no próximo pedido aceito) */
+  orderNoteHidden: boolean
   /** lojinha aberta */
   shopOpen: boolean
 
@@ -257,6 +267,7 @@ interface GameState {
   setNextKnock: (at: number | null) => void
   setDeliveredTo: (animal: AnimalId | null) => void
   setOrderOpen: (open: boolean) => void
+  setOrderNoteHidden: (hidden: boolean) => void
   setShopOpen: (open: boolean) => void
   addCoins: (amount: number) => void
   /** compra um item da lojinha; false se faltar moedinha ou se já tiver */
@@ -292,6 +303,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   nextKnockAt: null,
   deliveredTo: null,
   orderOpen: false,
+  orderNoteHidden: false,
   shopOpen: false,
   coins: 0,
   purchases: [],
@@ -450,6 +462,7 @@ export const useGameStore = create<GameState>((set, get) => ({
   setNextKnock: (nextKnockAt) => set({ nextKnockAt }),
   setDeliveredTo: (deliveredTo) => set({ deliveredTo }),
   setOrderOpen: (orderOpen) => set({ orderOpen }),
+  setOrderNoteHidden: (orderNoteHidden) => set({ orderNoteHidden }),
   setShopOpen: (shopOpen) => set({ shopOpen }),
 
   addCoins: (amount) => set((s) => ({ coins: Math.max(0, s.coins + amount) })),

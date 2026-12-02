@@ -21,6 +21,8 @@ export function ResultHUD() {
   // pedido de um bichinho: qualquer peça pode ser entregue (só a reação muda)
   const order = useGameStore((s) => s.village.order)
   const deliveredTo = useGameStore((s) => s.deliveredTo)
+  // ateliê fechado: o pedido fica guardado e o "Entregar" volta quando abrir
+  const atelierOpen = useGameStore((s) => s.settings.atelierOpen)
   const delivered = deliveredTo !== null
   // o bichinho já guardou a peça na sacolinha: fora da entrega em andamento, a peça já foi
   // (mesmo que outro bichinho bata à porta com o resultado ainda aberto)
@@ -86,7 +88,7 @@ export function ResultHUD() {
             {touch ? t('result.dragShort') : t('result.drag')}
           </div>
         )}
-        {order && !delivered && (
+        {order && !delivered && atelierOpen && (
           <div className="result-hud__deliver">
             <Button variant="primary" icon={<GiftIcon />} onClick={deliverOrder}>
               {t('village.deliver', { name: t(`village.animals.${order.animal}.name`) })}

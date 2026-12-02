@@ -385,3 +385,12 @@ export const PaletteIcon = (p: P) => (
     <circle cx="15" cy="8.6" r="1.2" fill="currentColor" />
   </Icon>
 )
+
+/** Plaquinha de porta pendurada num prego (ateliê aberto / fechado) */
+export const SignIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M8 10.5 12 5l4 5.5" />
+    <rect x="3.5" y="10.5" width="17" height="9" rx="3" />
+    <path d="M8 15h8" />
+  </Icon>
+)

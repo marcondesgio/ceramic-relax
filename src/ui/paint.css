@@ -299,6 +299,25 @@
 .paint-sheet__bottom .segmented button {
   min-width: 44px;
 }
+/* celular pequeno: folha mais baixa e pedal mais curto, sem ficar por baixo da folha */
+@media (max-width: 360px), (max-height: 620px) {
+  .paint-hud__pedal {
+    top: 24%;
+  }
+  .pedal--compact .pedal__track {
+    height: 100px;
+  }
+  .paint-sheet {
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .paint-tools--row .tool {
+    min-height: 56px;
+  }
+  .palette--grid .palette__swatches {
+    gap: 6px;
+  }
+}
 
 /* ---------- diálogo de confirmação ---------- */
 .dialog-backdrop {

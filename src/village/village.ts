@@ -9,6 +9,8 @@ import { ROUTES, SPOTS, placeAt, villageRuntime, walk } from './villageRuntime'
 // - O próximo chega de 5 a 10 s depois da entrega, ou quando o jogador volta para a modelagem.
 // - "Agora não" não tem penalidade: outro chega mais tarde.
 // - Qualquer peça é aceita: só a reação muda, a recompensa é a mesma.
+// - Ateliê fechado (modo livre): ninguém bate à porta; um pedido aceito fica guardado
+//   e o bichinho volta quando o ateliê abrir de novo.
 
 /** Fases em que alguém pode bater à porta (nunca no meio da pintura ou do forno) */
 const KNOCK_PHASES: Phase[] = ['prep', 'modeling', 'finishing', 'result']
@@ -16,11 +18,46 @@ const KNOCK_PHASES: Phase[] = ['prep', 'modeling', 'finishing', 'result']
 const SPECIAL_CHANCE = 0.25
 /** Com um desafio da lojinha esperando, ele costuma ser o próximo pedido */
 const CHALLENGE_CHANCE = 0.6
+/** Ao abrir o ateliê sem pedido guardado, alguém bate à porta logo */
+const OPEN_KNOCK_DELAY = 4000
 
 const randBetween = (a: number, b: number) => a + Math.random() * (b - a)
 
+export function isAtelierOpen() {
+  return useGameStore.getState().settings.atelierOpen
+}
+
 export function canKnock(phase: Phase) {
-  return KNOCK_PHASES.includes(phase)
+  return isAtelierOpen() && KNOCK_PHASES.includes(phase)
+}
+
+/**
+ * Abre ou fecha o ateliê (troca o modo de jogo a qualquer momento).
+ * Fechar: quem estava chegando ou esperando se despede e sai (o pedido aceito fica guardado);
+ * uma entrega já em andamento termina normalmente. Abrir: o bichinho do pedido guardado volta
+ * a esperar ao lado do torno; sem pedido, alguém bate à porta daqui a pouco.
+ */
+export function setAtelierOpen(open: boolean) {
+  const s = useGameStore.getState()
+  if (s.settings.atelierOpen === open) return
+  s.updateSettings({ atelierOpen: open })
+  s.setOrderOpen(false)
+  if (!open) {
+    s.setNextKnock(null)
+    const v = s.visit
+    if (!v) return
+    if (v.stage === 'knocking') s.setVisit(null)
+    else if (v.stage === 'arriving' || v.stage === 'asking' || v.stage === 'waiting') {
+      // despedida carinhosa ("volto outra hora"), sem chamar o próximo
+      s.setVisit({ ...v, stage: 'leaving', declined: true, closing: true })
+      villageRuntime.stageT = 0
+      walk([villageRuntime.pos.clone(), SPOTS.hall, SPOTS.door])
+    }
+    return
+  }
+  if (s.visit) return
+  if (s.village.order) restoreVisit()
+  else s.setNextKnock(Date.now() + OPEN_KNOCK_DELAY)
 }
 
 function pickAnimal(): AnimalId {
@@ -89,6 +126,8 @@ export function acceptOrder() {
   const s = useGameStore.getState()
   if (!s.visit || s.visit.stage !== 'asking') return
   s.setVillage({ order: s.visit.order })
+  // o rascunho da peça pedida aparece no canto da tela até a entrega
+  s.setOrderNoteHidden(false)
   s.setVisit({ ...s.visit, stage: 'waiting' })
   playEffect('pop', { rate: 1.3, volume: 0.5 })
 }
@@ -131,7 +170,8 @@ export function deliverOrder() {
 export function restoreVisit() {
   const s = useGameStore.getState()
   const order = s.village.order
-  if (!order || s.visit) return
+  // ateliê fechado: o pedido fica guardado até abrir de novo
+  if (!order || s.visit || !s.settings.atelierOpen) return
   // pedido de um bichinho que saiu do elenco (save antigo): some sem cobrança nenhuma
   if (!ANIMALS.includes(order.animal)) {
     s.setVillage({ order: null })

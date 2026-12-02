@@ -56,8 +56,15 @@
   font-size: clamp(16px, 1.6vw, 20px);
   color: var(--text);
 }
-.home__start {
+/* Começar (ou Continuar peça + Nova peça): sobe um pouco por cima do cartão */
+.home__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   margin-top: -28px;
+}
+.home__start {
   min-width: 240px;
   font-size: 24px;
   min-height: 64px;
@@ -66,6 +73,10 @@
 .btn--primary.home__start {
   --base: #8fbf9c;
   background: #bfe6c8;
+}
+/* "Nova peça": botão secundário logo abaixo de "Continuar peça" */
+.home__new {
+  min-width: 200px;
 }
 /* telas baixas (celular deitado, janela pequena): cartão mais compacto */
 @media (max-height: 640px) {
@@ -81,6 +92,35 @@
   }
   .home__note {
     display: none;
+  }
+}
+/* celular pequeno em pé (320 × 568): tudo um pouco menor, para o cartão não encostar no topo */
+@media (max-width: 360px) and (max-height: 640px) {
+  .home__center {
+    transform: none;
+  }
+  .home__card {
+    padding: 12px 20px 36px;
+  }
+  .home__card svg {
+    width: 36px;
+    height: 40px;
+  }
+  .logo {
+    font-size: 34px;
+  }
+  .home__tagline {
+    font-size: 14px;
+  }
+  .home__start {
+    min-height: 56px;
+    font-size: 20px;
+  }
+  .atelier-mode {
+    margin-top: 10px;
+  }
+  .atelier-mode__desc {
+    font-size: 13px;
   }
 }
 /* celular deitado: título numa linha só, sem o vasinho, para caber abaixo dos botões do topo */
@@ -103,6 +143,71 @@
     min-height: 56px;
     font-size: 21px;
   }
+  /* Continuar peça e Nova peça lado a lado, para caber na altura */
+  .home__actions {
+    flex-direction: row;
+  }
+  .home__actions .btn {
+    min-width: 0;
+  }
+  .home__new {
+    min-height: 56px;
+  }
+}
+/* modo de jogo: ateliê aberto (vila) ou fechado (livre), com a explicação embaixo */
+.atelier-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  max-width: 100%;
+}
+.atelier-mode__seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+/* celular pequeno: as duas opções numa linha só */
+@media (max-width: 360px) {
+  .atelier-mode__seg button {
+    gap: 4px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+/* aberto em sálvia, fechado em lavanda (a plaquinha da porta usa as mesmas cores) */
+.atelier-mode__seg button:first-child[aria-pressed='true'] {
+  background: var(--sage);
+}
+.atelier-mode__seg button:last-child[aria-pressed='true'] {
+  background: var(--lavender);
+}
+.atelier-mode__desc {
+  margin: 0;
+  max-width: 420px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: rgba(255, 251, 245, 0.88);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--text);
+}
+.atelier-mode--compact {
+  align-items: flex-start;
+  margin-top: 0;
+}
+.atelier-mode--compact .atelier-mode__desc {
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-soft);
 }
 .home__note {
   margin: 18px 0 0;
@@ -355,6 +460,12 @@
   top: calc(var(--gap) + var(--safe-top) + 72px);
   max-width: calc(100% - 2 * var(--gap));
 }
+/* espaço reservado em volta do pedal (direita) e das fileiras de baixo; o celular pequeno aperta */
+.hud--touch {
+  --pedal-room: 128px;
+  --tools-room: 92px;
+  --picker-room: 176px;
+}
 .hud--touch .hud__top {
   justify-content: space-between;
 }
@@ -366,8 +477,8 @@
 .hud--touch .hud__tools {
   top: auto;
   transform: none;
-  bottom: calc(var(--gap) + var(--safe-bottom) + 92px);
-  right: calc(var(--gap) + 128px);
+  bottom: calc(var(--gap) + var(--safe-bottom) + var(--tools-room));
+  right: calc(var(--gap) + var(--pedal-room));
   flex-direction: row;
   justify-content: space-around;
   border-radius: 28px;
@@ -380,7 +491,7 @@
 }
 .hud--touch .hud__ready {
   left: var(--gap);
-  right: calc(var(--gap) + 128px);
+  right: calc(var(--gap) + var(--pedal-room));
 }
 .hud--touch .hud__ready .btn {
   width: 100%;
@@ -389,6 +500,49 @@
   gap: 8px;
   white-space: nowrap;
   min-height: 64px;
+}
+
+/* celular pequeno (320–360 px de largura ou tela baixa): pedal mais estreito e baixo,
+   botões de 56 px (ainda acima dos 48 px de toque), mais espaço para a peça */
+@media (max-width: 360px), (max-height: 620px) {
+  .hud--touch {
+    --pedal-room: 90px;
+    --tools-room: 76px;
+    --picker-room: 146px;
+  }
+  .hud--touch .hud__top {
+    gap: 6px;
+  }
+  .hud--touch .pedal:not(.pedal--compact) {
+    width: 82px;
+    padding: 10px 6px 6px;
+    gap: 6px;
+  }
+  .hud--touch .pedal:not(.pedal--compact) .pedal__track {
+    width: 70px;
+    height: 132px;
+  }
+  /* fileiras de ferramentas mais juntinhas: 4 botões de 48 px cabem ao lado do pedal */
+  .hud--touch .hud__tools,
+  .hud--touch .finish-picker {
+    gap: 2px;
+    padding: 4px;
+  }
+  .hud--touch .pedal__zone {
+    font-size: 13px;
+  }
+  .hud--touch .pedal:not(.pedal--compact) .pedal__handle {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+  }
+  .hud--touch .tool {
+    min-height: 56px;
+  }
+  .hud--touch .hud__ready .btn {
+    min-height: 56px;
+    font-size: 16px;
+  }
 }
 
 /* telas largas com toque (tablet deitado): ferramentas voltam para a lateral */

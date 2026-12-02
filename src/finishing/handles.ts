@@ -87,6 +87,43 @@ export function newHandle(shape: HandleShape, p: Profile, angle: number, y: numb
   })
 }
 
+/** Menor distância entre o início e o fim (fração da altura da peça), igual ao limite de clampHandle */
+const SPAN_MIN = 0.15
+
+/**
+ * Alça entre dois pontos da parede escolhidos pelo jogador (alturas locais, em qualquer ordem),
+ * na mesma linha vertical. Abertura e espessura vêm da alça de base (ou do padrão do formato).
+ * A receita continua a mesma: centro (v) e distância entre as junções (height).
+ */
+export function handleFromEnds(
+  shape: HandleShape,
+  p: Profile,
+  angle: number,
+  yA: number,
+  yB: number,
+  base?: Pick<HandleRecipe, 'opening' | 'thickness' | 'joint'>,
+): HandleRecipe {
+  const d = DEFAULTS[shape]
+  const k = pieceScale(p)
+  const span = Math.max(Math.abs(yA - yB) / p.height, SPAN_MIN)
+  return clampHandle({
+    shape,
+    u: angle / (Math.PI * 2),
+    v: (yA + yB) / 2 / p.height,
+    height: span,
+    opening: base?.opening ?? d.opening * k,
+    thickness: base?.thickness ?? d.thickness * k,
+    joint: base?.joint ?? 0,
+  })
+}
+
+/** Alturas locais das duas junções (de cima e de baixo) */
+export function handleEnds(h: HandleRecipe, p: Profile) {
+  const half = (h.height / 2) * p.height
+  const c = h.v * p.height
+  return { top: c + half, bottom: c - half }
+}
+
 /** Pontos-chave (para fora da parede, altura) da alça */
 function keyPoints(h: HandleRecipe, H: number): [number, number][] {
   const S = h.height * H
@@ -174,18 +211,25 @@ export function buildTube(curve: CatmullRomCurve3, thickness: number, row: numbe
   return { geometry: geo, paintLength: (length * MAX_TUBES) / (1 - 2 * ROW_MARGIN) }
 }
 
-/** Onde ficam os 3 pontos de controle (espaço da peça) */
+/** Onde ficam os 4 pontos de controle (espaço da peça) */
 export function knobPoints(h: HandleRecipe, p: Profile) {
   const angle = tubeAngles(h)[0]
   const curve = handleCurve(h, p, angle)
   const out = new Vector3(Math.sin(angle), 0, Math.cos(angle))
+  const { top, bottom } = handleEnds(h, p)
+  // junções: na parede, um pouquinho para fora (o ponto fica sobre a emenda)
+  const wall = (y: number) => {
+    const r = outerRadiusAt(p, clamp(y, 0, p.height)) + h.thickness * 0.6
+    return new Vector3(out.x * r, y, out.z * r)
+  }
   return {
-    // altura: na junção de cima
-    height: curve.getPoint(0.1),
+    // início e fim: as duas junções na parede
+    top: wall(top),
+    bottom: wall(bottom),
     // abertura: no ponto mais afastado da parede
     opening: curve.getPoint(0.5).addScaledVector(out, h.thickness + 0.02),
-    // espessura: na parte de baixo, um pouco para fora do rolinho
-    thickness: curve.getPoint(0.78).addScaledVector(out, h.thickness + 0.04),
+    // espessura: entre a abertura e o fim, um pouco para fora do rolinho (longe do ponto do fim)
+    thickness: curve.getPoint(0.7).addScaledVector(out, h.thickness + 0.04),
     out,
   }
 }

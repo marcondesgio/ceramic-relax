@@ -173,6 +173,32 @@ function OrderCard({ order, actions, onClose }: { order: Order; actions?: ReactN
   )
 }
 
+/**
+ * Rascunho do pedido aceito: bilhetinho preso no canto da tela, do preparo até a entrega,
+ * para o jogador lembrar da peça pedida enquanto trabalha. Tocar abre o cartão completo;
+ * o "x" esconde (o presentinho do topo continua lá e o cartão tem o botão para fixar de novo).
+ */
+function OrderNote({ order }: { order: Order }) {
+  const { t } = useTranslation()
+  const name = t(`village.animals.${order.animal}.name`)
+  const setOrderOpen = useGameStore((s) => s.setOrderOpen)
+  const setOrderNoteHidden = useGameStore((s) => s.setOrderNoteHidden)
+  const still = useGameStore((s) => s.settings.reduceMotion)
+  return (
+    <div className={`order-note card${still ? '' : ' order-note--pop'}`}>
+      <button type="button" className="order-note__open" aria-label={t('village.noteOpen', { name })} onClick={() => setOrderOpen(true)}>
+        <OrderDrawing order={order} size={60} />
+        <span className="order-note__name">{name}</span>
+      </button>
+      <button type="button" className="order-note__hide" aria-label={t('village.noteHide')} onClick={() => setOrderNoteHidden(true)}>
+        <span>
+          <CloseIcon size={12} />
+        </span>
+      </button>
+    </div>
+  )
+}
+
 /** Balão curto (despedida ou reação) que some sozinho, com o nome de quem fala */
 function SpeechBubble({ animal, text, extra }: { animal: AnimalId; text: string; extra?: ReactNode }) {
   const { t } = useTranslation()
@@ -194,7 +220,9 @@ export function OrderChip() {
   const phase = useGameStore((s) => s.phase)
   const open = useGameStore((s) => s.orderOpen)
   const setOrderOpen = useGameStore((s) => s.setOrderOpen)
-  if (!order || phase === 'home') return null
+  const atelierOpen = useGameStore((s) => s.settings.atelierOpen)
+  // ateliê fechado (modo livre): o pedido fica guardado, sem botão
+  if (!order || phase === 'home' || !atelierOpen) return null
   return (
     <button
       type="button"
@@ -222,12 +250,16 @@ export function VillageHUD() {
   const open = useGameStore((s) => s.orderOpen)
   const coins = useGameStore((s) => s.coins)
   const setOrderOpen = useGameStore((s) => s.setOrderOpen)
+  const noteHidden = useGameStore((s) => s.orderNoteHidden)
+  const setOrderNoteHidden = useGameStore((s) => s.setOrderNoteHidden)
+  const atelierOpen = useGameStore((s) => s.settings.atelierOpen)
   // a despedida fica uns segundos na tela
-  const [goodbye, setGoodbye] = useState<AnimalId | null>(null)
+  const [goodbye, setGoodbye] = useState<{ animal: AnimalId; closing: boolean } | null>(null)
 
   useEffect(() => {
-    if (visit?.stage === 'leaving' && visit.declined) setGoodbye(visit.animal)
-  }, [visit?.stage, visit?.declined, visit?.animal])
+    // "Agora não" ou ateliê fechado (aí a fala promete voltar quando abrir)
+    if (visit?.stage === 'leaving' && visit.declined) setGoodbye({ animal: visit.animal, closing: !!visit.closing })
+  }, [visit?.stage, visit?.declined, visit?.closing, visit?.animal])
   // some sozinha, mesmo que o bichinho já tenha saído pela porta
   useEffect(() => {
     if (!goodbye) return
@@ -273,14 +305,42 @@ export function VillageHUD() {
   if (goodbye) {
     return (
       <div className={cls}>
-        <SpeechBubble animal={goodbye} text={t(`village.animals.${goodbye}.goodbye`)} />
+        <SpeechBubble
+          animal={goodbye.animal}
+          text={t(goodbye.closing ? 'village.closedGoodbye' : `village.animals.${goodbye.animal}.goodbye`)}
+        />
       </div>
     )
   }
+  // ateliê fechado (modo livre): o pedido guardado não aparece até abrir de novo
+  if (!atelierOpen) return null
   if (open && order) {
     return (
       <div className={cls}>
-        <OrderCard order={order} onClose={() => setOrderOpen(false)} />
+        <OrderCard
+          order={order}
+          onClose={() => setOrderOpen(false)}
+          actions={
+            // rascunho escondido: dá para prender de novo no canto da tela
+            noteHidden && (
+              <Button
+                onClick={() => {
+                  setOrderNoteHidden(false)
+                  setOrderOpen(false)
+                }}
+              >
+                {t('village.notePin')}
+              </Button>
+            )
+          }
+        />
+      </div>
+    )
+  }
+  if (order && !noteHidden) {
+    return (
+      <div className={cls}>
+        <OrderNote order={order} />
       </div>
     )
   }

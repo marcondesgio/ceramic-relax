@@ -1,7 +1,18 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
-import { ExtrudeGeometry, MeshBasicMaterial, MeshStandardMaterial, Shape, Vector3, type Group, type Mesh } from 'three'
+import { useTranslation } from 'react-i18next'
+import {
+  CanvasTexture,
+  ExtrudeGeometry,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  SRGBColorSpace,
+  Shape,
+  Vector3,
+  type Group,
+  type Mesh,
+} from 'three'
 import { useGameStore } from '../store/useGameStore'
 import type { AnimalId } from './animals'
 import type { AnimalParts } from './AnimalModel'
@@ -14,7 +25,8 @@ import { BAGS, LOOKS } from './animals'
 setTimeout(preloadCharacters, 2000)
 
 // Porta do ateliê e o bichinho visitante (com as 4 animações: chegar, esperar, reagir, ir embora)
-// e a sacolinha em que ele leva a peça entregue.
+// e a sacolinha em que ele leva a peça entregue. Na porta, a plaquinha do modo de jogo
+// (ateliê aberto ou fechado).
 
 const DOOR_COLOR = '#AFC8A6'
 const FRAME = '#E8C39A'
@@ -34,6 +46,108 @@ const PUFF_TIME = 0.7
 /** Tique de espera de cada um (a cada poucos segundos) */
 const TIC_EVERY = 4.5
 const TIC_LEN = 1.1
+
+/** Plaquinha da porta: tamanho (unidades de mundo) e cores de aberto/fechado */
+const SIGN_W = 1.1
+const SIGN_H = 0.46
+const SIGN_DROP = 0.32 // do prego até o topo da plaquinha
+const SIGN_OPEN = '#C9DDC4'
+const SIGN_CLOSED = '#D9D2F0'
+const SIGN_TEXT = '#6B4F3F'
+
+/** Texto da plaquinha num canvas (vem do i18n; refeito ao trocar o idioma ou o modo) */
+function signTexture(label: string, color: string) {
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = 214
+  const g = c.getContext('2d')
+  const tex = new CanvasTexture(c)
+  tex.colorSpace = SRGBColorSpace
+  const draw = () => {
+    if (!g) return
+    g.fillStyle = color
+    g.fillRect(0, 0, c.width, c.height)
+    // bordinha creme por dentro, como plaquinha pintada à mão
+    g.strokeStyle = 'rgba(255, 251, 245, 0.85)'
+    g.lineWidth = 10
+    g.beginPath()
+    g.roundRect(18, 18, c.width - 36, c.height - 36, 34)
+    g.stroke()
+    g.fillStyle = SIGN_TEXT
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    let size = 104
+    g.font = `800 ${size}px "Baloo 2", "Nunito", sans-serif`
+    // palavras longas encolhem para caber
+    while (g.measureText(label).width > c.width - 90 && size > 40) {
+      size -= 4
+      g.font = `800 ${size}px "Baloo 2", "Nunito", sans-serif`
+    }
+    g.fillText(label, c.width / 2, c.height / 2 + size * 0.06)
+    tex.needsUpdate = true
+  }
+  draw()
+  // a fonte do título pode chegar depois: redesenha quando estiver pronta
+  document.fonts?.load('800 104px "Baloo 2"', label).then(draw, () => undefined)
+  return tex
+}
+
+/**
+ * Plaquinha "Aberto" / "Fechado" pendurada num prego na porta, abaixo da janelinha.
+ * Mostra o modo de jogo; ao trocar, balança um pouquinho (parada com "reduzir animações").
+ */
+function DoorSign({ position }: { position: [number, number, number] }) {
+  const { t } = useTranslation()
+  const open = useGameStore((s) => s.settings.atelierOpen)
+  const label = t(open ? 'atelier.signOpen' : 'atelier.signClosed')
+  const tex = useMemo(() => signTexture(label, open ? SIGN_OPEN : SIGN_CLOSED), [label, open])
+  useEffect(() => () => tex.dispose(), [tex])
+  const swing = useRef<Group>(null)
+  const kick = useRef({ t: 99, open })
+
+  useFrame((_, delta) => {
+    const k = kick.current
+    if (k.open !== open) {
+      k.open = open
+      k.t = 0
+    }
+    k.t += Math.min(delta, 0.1)
+    const still = useGameStore.getState().settings.reduceMotion
+    // balanço que vai morrendo, pendurado no prego
+    const a = still ? 0 : Math.sin(k.t * 7) * 0.18 * Math.exp(-k.t * 1.6)
+    if (swing.current) swing.current.rotation.z = a
+  })
+
+  const half = SIGN_W * 0.36
+  const rope = Math.hypot(half, SIGN_DROP)
+  const ropeAngle = Math.atan2(half, SIGN_DROP)
+  return (
+    <group position={position}>
+      {/* prego */}
+      <mesh position-z={0.02}>
+        <sphereGeometry args={[0.045, 12, 10]} />
+        <meshStandardMaterial color="#C9A27A" roughness={0.5} />
+      </mesh>
+      <group ref={swing}>
+        {/* cordão em V */}
+        {[-1, 1].map((side) => (
+          <mesh key={side} position={[(side * half) / 2, -SIGN_DROP / 2, 0.03]} rotation-z={side * ropeAngle}>
+            <cylinderGeometry args={[0.012, 0.012, rope, 6]} />
+            <meshStandardMaterial color={CREAM} roughness={0.8} />
+          </mesh>
+        ))}
+        {/* plaquinha de madeira com a frente pintada */}
+        <RoundedBox args={[SIGN_W, SIGN_H, 0.05]} radius={0.04} smoothness={2} position={[0, -SIGN_DROP - SIGN_H / 2, 0.03]} castShadow>
+          <meshStandardMaterial color={FRAME} roughness={0.7} />
+        </RoundedBox>
+        <mesh position={[0, -SIGN_DROP - SIGN_H / 2, 0.057]}>
+          <planeGeometry args={[SIGN_W - 0.06, SIGN_H - 0.06]} />
+          <meshStandardMaterial map={tex} roughness={0.8} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
 
 function Door() {
   const hinge = useRef<Group>(null)
@@ -85,6 +199,8 @@ function Door() {
           <sphereGeometry args={[0.09, 16, 12]} />
           <meshStandardMaterial color="#F6D27E" roughness={0.3} metalness={0.3} />
         </mesh>
+        {/* plaquinha "Aberto" / "Fechado" (modo de jogo), logo abaixo da janelinha */}
+        <DoorSign position={[w / 2, h * 0.76 - w * 0.17 - 0.12, 0.06]} />
       </group>
     </group>
   )
