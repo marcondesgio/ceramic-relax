@@ -219,8 +219,20 @@
 .shop--sheet .shop__head h2 {
   font-size: 26px;
 }
+/* minmax(0, 1fr): os cartões encolhem em vez de empurrar a folha para fora da tela */
+.shop--sheet {
+  min-width: 0;
+}
 .shop--sheet .shop-grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 360px) {
+  .shop--sheet .shop-grid {
+    gap: 8px;
+  }
+  .shop--sheet .shop-item {
+    padding: 12px 4px 8px;
+  }
 }
 .shop--sheet .shop-detail {
   flex-wrap: wrap;
@@ -232,9 +244,27 @@
   width: 100%;
 }
 
-/* entrada da lojinha na tela inicial */
+/* entrada da lojinha na tela inicial: no canto de cima, com as moedinhas num selinho */
 .home__shop {
-  margin-top: 12px;
+  position: relative;
+  background: var(--surface);
+}
+.home__coins {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fbe8b0;
+  color: #5a3d12;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 /* avisos (presente, compra) aparecem por cima da lojinha */

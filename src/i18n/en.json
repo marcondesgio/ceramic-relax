@@ -4,7 +4,22 @@
     "title2": "Atelier",
     "tagline": "a cozy pottery atelier",
     "start": "Start",
+    "continue": "Continue piece",
+    "newPiece": "New piece",
     "note": "No score, no timer, no mistakes."
+  },
+  "atelier": {
+    "label": "Game mode",
+    "open": "Open studio",
+    "closed": "Closed studio",
+    "openShort": "Open",
+    "closedShort": "Closed",
+    "openDesc": "Village mode: animal friends knock on the door with orders and give coins.",
+    "closedDesc": "Free mode: nobody knocks. Just you and the clay, no orders and no coins.",
+    "signOpen": "Open",
+    "signClosed": "Closed",
+    "toastOpen": "Studio open: animal friends may knock on the door",
+    "toastClosed": "Studio closed: just you and the clay"
   },
   "lang": {
     "label": "Language",
@@ -82,7 +97,8 @@
       "tall": "Tall"
     },
     "knobs": {
-      "height": "Height",
+      "start": "Start",
+      "end": "End",
       "opening": "Opening",
       "thickness": "Thickness"
     },
@@ -96,8 +112,8 @@
       "ribStoppedTouch": "Spin the wheel with the pedal and hold your finger on the side to rib",
       "ribDesktop": "Hold the click on the side of the piece to carve grooves",
       "ribTouch": "Hold your finger on the side of the piece to carve grooves",
-      "placeDesktop": "Click the side of the piece to attach the handle",
-      "placeTouch": "Tap the side of the piece to attach the handle",
+      "placeDesktop": "On the side of the piece, drag from where the handle starts to where it ends (or just click)",
+      "placeTouch": "On the side of the piece, drag from where the handle starts to where it ends (or just tap)",
       "adjustDesktop": "Drag the dots to adjust the handle",
       "adjustTouch": "Drag the dots to adjust the handle",
       "fluteDesktop": "Click the side to carve the flutes · click again to remove them",
@@ -285,12 +301,16 @@
     "special": "Special order",
     "accept": "Accept",
     "decline": "Not now",
+    "closedGoodbye": "No problem! I'll come back when the studio opens again.",
     "close": "Close",
     "orderLabel": "{{name}}'s order",
     "anyPiece": "Any piece will do: {{name}} will love it.",
     "earned": "+{{coins}} coins · you have {{total}}",
     "deliver": "Give it to {{name}}",
     "tookPiece": "{{name}} took the piece home in a little bag.",
+    "noteOpen": "See {{name}}'s order",
+    "noteHide": "Hide the order sketch",
+    "notePin": "Pin the sketch on screen",
     "animals": {
       "capi": {
         "name": "Capi",

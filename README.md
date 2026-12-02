@@ -66,9 +66,16 @@ src/
 - [x] Etapa G — nome Cafuné Atelier
 - [x] Etapa H — modelos finais dos bichinhos: Capi, Soneca, Tatá, Tuco, Rosinha e Guará prontos;
       a Mica saiu do elenco por enquanto (volta quando tiver o OBJ)
-- [ ] Ajustes da rodada de testes: [x] tela inicial e cores da lojinha · [x] quantidade de argila
+- [x] Ajustes da rodada de testes: [x] tela inicial e cores da lojinha · [x] quantidade de argila
       proporcional do corte ao torno · [x] bolhas e argila irregular · [x] rolo, esponja e balde ·
       [x] bichinho leva a peça
+- [x] Rascunho do pedido aceito num bilhetinho no canto da tela (abre o pedido; dá para esconder)
+- [x] Alça com início e fim escolhidos na peça (arrastar para colar; pontos de início e fim para ajustar)
+- [x] Modos de jogo: ateliê aberto (vila, com os bichinhos) e fechado (livre), escolhidos no início ou nas
+      opções, com plaquinha na porta
+- [x] Tela inicial com "Continuar peça" e "Nova peça" quando há uma peça em andamento
+- [x] Celular pequeno (320 × 568): pedal e botões mais compactos (toque ainda ≥ 48 px), lojinha, opções e
+      tela inicial sem transbordar
 
 ## Trocar sons e cenário por arquivos
 

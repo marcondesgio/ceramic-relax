@@ -35,7 +35,7 @@ Cafuné Atelier é um jogo web 3D e relaxante onde o jogador prepara a argila, m
 
 O jogo tem seis etapas em sequência dentro de uma única cena 3D; a câmera se move suavemente entre elas, sem telas de carregamento.
 
-1. **Tela inicial:** o ateliê ao fundo com o torno vazio, logo, botão "Começar", seletor PT/EN e controle de som.
+1. **Tela inicial:** o ateliê ao fundo com o torno vazio, logo, botão "Começar" (com uma peça em andamento: "Continuar peça", que volta para a etapa onde o jogador parou, e "Nova peça", que vai para o preparo da argila) e, logo abaixo, a escolha entre ateliê aberto e fechado (modo de jogo). No canto de cima: lojinha (com as moedinhas), seletor PT/EN, som e opções.
 2. **Preparo da argila:** o jogador escolhe a quantidade, arremessa a argila na bancada, passa o rolo e faz dobras. Quem comprou a argila preparada pode pular.
 3. **Modelagem:** a bola de argila vai ao torno com um "ploft" fofo. O jogador gira, molda e hidrata com a esponja. Botão "Pronto!".
 4. **Acabamento (opcional):** ripado, furos e alças na bancada. Botão "Vamos pintar!" ou "Pular acabamento".
@@ -133,12 +133,13 @@ Depois do torno, a peça vai para a bancada e o jogador pode personalizá-la com
 | Ripador horizontal | Cria sulcos em anéis ao redor da peça | Com o torno girando, encostar a ferramenta na altura desejada |
 | Ripador vertical | Cria canelado de cima a baixo, como gomos | Escolher o espaçamento e passar a ferramenta na lateral |
 | Espátula de furos | Abre furos (redondo, estrela, coração, gota) | Tocar onde quer o furo; o formato vem da ponta escolhida |
-| Alças | Adiciona alças para criar xícara, caneca, ânfora ou jarra | Escolher o formato, arrastar até a peça e ajustar curvatura e espessura |
+| Alças | Adiciona alças para criar xícara, caneca, ânfora ou jarra | Escolher o formato, arrastar na peça do início ao fim da alça e ajustar abertura e espessura |
 
 **Alças**
 
 - Formatos pré-moldados no lançamento: argola (xícara), orelha (caneca), dupla (ânfora) e alça alta (jarra).
-- O jogador posiciona a alça na lateral da peça e ajusta por 3 pontos de controle: altura, abertura e espessura.
+- O jogador define onde a alça começa e termina: encosta na lateral da peça no ponto de início e arrasta até o ponto de fim (a alça aparece enquanto arrasta, na mesma linha vertical). Um toque só cola no tamanho padrão do formato.
+- Depois ajusta por 4 pontos de controle: início, fim (as duas junções, que deslizam pela parede), abertura e espessura.
 - A alça também precisa de hidratação: se a peça estiver seca demais na hora de colar, a junção aparece com uma fissura que vira craquelado.
 - A alça é pintada junto com a peça na fase de pintura.
 
@@ -230,14 +231,23 @@ O jogador é a ceramista de uma vilinha de animais brasileiros, que batem à por
 
 1. Ouve-se um toc-toc e a porta do ateliê se abre: o bichinho entra e para ao lado do torno.
 2. Um balão de fala mostra o pedido com texto curto e um desenho simples (ex.: uma caneca azul).
-3. O jogador aceita e faz a peça normalmente: modelagem, pintura e forno.
+3. O jogador aceita e faz a peça normalmente: modelagem, pintura e forno. Enquanto isso, um rascunho do pedido (o mesmo desenho do balão) fica num bilhetinho preso no canto da tela, do preparo até a entrega; tocar nele abre o pedido completo, e o "x" esconde o bilhete (o botão do pedido no topo continua). No celular deitado, onde os controles ocupam a tela, o rascunho fica só no botão do topo.
 4. Na tela de resultado, aparece o botão "Entregar para \[nome\]". O bichinho vem até a mesinha, reage à peça, agradece e entrega as moedinhas. Depois guarda a peça numa sacolinha de papel e vai embora levando a peça (com "reduzir animações", a peça some num brilhinho e ele sai com a sacolinha). A partir daí o resultado mostra "\[nome\] levou a peça para casa", "Salvar imagem" (a foto ainda mostra a peça na mesinha, como lembrança) e "Fazer outra peça"; o kintsugi fica para antes da entrega.
 5. Depois de alguns segundos, o próximo bichinho bate à porta.
+
+**Modos de jogo: ateliê aberto e ateliê fechado**
+
+- **Ateliê aberto (modo vila):** os bichinhos batem à porta com encomendas, como descrito acima.
+- **Ateliê fechado (modo livre):** ninguém bate à porta, sem encomendas, bilhetinho nem moedinhas. Só o jogador e a argila; as peças vão para a prateleira.
+- O jogador escolhe na tela inicial, logo abaixo de "Começar", com uma frase explicando cada modo; dá para trocar a qualquer momento no menu de opções. O jogo lembra a última escolha.
+- Uma plaquinha pendurada na porta do ateliê mostra o modo ("Aberto" em sálvia, "Fechado" em lavanda).
+- Fechar com um bichinho na sala: ele se despede ("volto quando o ateliê abrir") e sai; um pedido já aceito fica guardado e o bichinho volta a esperar ao lado do torno quando o ateliê abrir de novo. Uma entrega em andamento termina normalmente.
+- Compras, moedinhas e prateleira são as mesmas nos dois modos (não é um save separado).
 
 **Regras de convivência com o modo livre**
 
 - O jogador pode recusar com "Agora não": o bichinho se despede com carinho e outro chega mais tarde, sem penalidade.
-- O modo livre continua disponível a qualquer momento; peças livres vão para a prateleira e não dão moedinhas.
+- O ateliê fechado (modo livre) continua disponível a qualquer momento; peças livres vão para a prateleira e não dão moedinhas.
 - Toda peça entregue também fica registrada na prateleira, com o nome de quem recebeu.
 
 ### Elenco de lançamento
@@ -371,7 +381,8 @@ Toda ação tem equivalente no desktop e no celular; no celular, a tela fica em 
 | Passar o rolo / dobrar | Arrastar para frente e para trás / clique duplo | Arrastar para frente e para trás / toque duplo |
 | Hidratar com a esponja | Tecla E ou clique no balde, depois segurar sobre a peça | Botão da esponja, depois segurar o dedo sobre a peça |
 | Usar ferramenta de acabamento | Escolher na barra e clicar ou arrastar na peça | Escolher na barra e tocar ou arrastar na peça |
-| Ajustar alça | Arrastar os 3 pontos de controle | Arrastar os 3 pontos de controle |
+| Colar alça | Arrastar na lateral do início ao fim (ou clicar) | Arrastar o dedo na lateral do início ao fim (ou tocar) |
+| Ajustar alça | Arrastar os 4 pontos de controle | Arrastar os 4 pontos de controle |
 
 **Acessibilidade**
 

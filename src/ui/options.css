@@ -236,6 +236,22 @@
 .options--sheet .volume input {
   width: clamp(110px, 40vw, 220px);
 }
+/* celular pequeno: barrinha de volume mais curta, para o nome (Música, Efeitos) caber ao lado */
+@media (max-width: 360px) {
+  .options--sheet {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .options--sheet .volume {
+    gap: 6px;
+  }
+  .options--sheet .volume input {
+    width: 92px;
+  }
+  .options--sheet .volume__pct {
+    min-width: 38px;
+  }
+}
 
 /* topo apertado no celular: ícones nunca encolhem, o indicador do torno fica compacto */
 .btn--icon {
@@ -261,6 +277,12 @@
 }
 /* bem estreito (até ~350 px): fica só o ícone do torno; a velocidade aparece no pedal */
 @media (max-width: 350px) {
+  .hud--touch .wheel-ind--compact {
+    padding-right: 10px;
+  }
+  .hud--touch .wheel-ind--compact strong {
+    display: none;
+  }
   .hud--touch .hud__top:has(.order-chip) .wheel-ind--compact {
     padding-right: 4px;
   }

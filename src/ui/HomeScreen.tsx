@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useGameStore } from '../store/useGameStore'
 import { Button } from './Button'
-import { CoinIcon, ShopIcon, SparkleIcon } from './Icons'
+import { AgainIcon, CoinIcon, ShopIcon, SparkleIcon } from './Icons'
 import { LangToggle } from './LangToggle'
 import { TopControls } from './TopControls'
+import { AtelierMode } from './AtelierMode'
 
 /** Vasinho sorridente do logo */
 function LogoVase() {
@@ -22,18 +23,47 @@ function LogoVase() {
   )
 }
 
-/** Tela inicial: logo, Começar e seletor de idioma, com o ateliê ao fundo */
+/** Lojinha no canto de cima, com as moedinhas num selinho */
+function ShopCorner() {
+  const { t } = useTranslation()
+  const coins = useGameStore((s) => s.coins)
+  const setShopOpen = useGameStore((s) => s.setShopOpen)
+  return (
+    <button
+      type="button"
+      className="btn btn--icon home__shop"
+      aria-label={`${t('shop.open')} · ${coins}`}
+      onClick={() => setShopOpen(true)}
+    >
+      <ShopIcon />
+      <span className="home__coins">
+        <CoinIcon size={12} />
+        {coins}
+      </span>
+    </button>
+  )
+}
+
+/** Tela inicial: logo, Começar, modo do ateliê (aberto/fechado), lojinha e idioma no canto */
 export function HomeScreen() {
   const { t } = useTranslation()
   // continua a peça salva, se houver; senão, preparo da argila
   const start = useGameStore((s) => s.start)
-  const coins = useGameStore((s) => s.coins)
-  const setShopOpen = useGameStore((s) => s.setShopOpen)
+  const newPiece = useGameStore((s) => s.newPiece)
+  // peça em andamento: "Continuar peça" e "Nova peça" (que volta para o preparo da argila)
+  const hasPiece = useGameStore((s) => s.resumePhase !== null)
 
   return (
     <div className="ui-layer home">
       <div className="home__top">
-        <TopControls before={<LangToggle />} />
+        <TopControls
+          before={
+            <>
+              <ShopCorner />
+              <LangToggle />
+            </>
+          }
+        />
       </div>
       <div className="home__center">
         <div className="home__card card">
@@ -44,16 +74,18 @@ export function HomeScreen() {
           </h1>
           <p className="home__tagline">{t('home.tagline')}</p>
         </div>
-        <Button variant="primary" className="home__start" icon={<SparkleIcon />} onClick={start}>
-          {t('home.start')}
-        </Button>
-        <Button className="home__shop" icon={<ShopIcon />} onClick={() => setShopOpen(true)}>
-          {t('shop.open')}
-          <span className="shop-price">
-            <CoinIcon size={18} />
-            {coins}
-          </span>
-        </Button>
+        <div className="home__actions">
+          <Button variant="primary" className="home__start" icon={<SparkleIcon />} onClick={start}>
+            {t(hasPiece ? 'home.continue' : 'home.start')}
+          </Button>
+          {hasPiece && (
+            <Button className="home__new" icon={<AgainIcon />} onClick={newPiece}>
+              {t('home.newPiece')}
+            </Button>
+          )}
+        </div>
+        {/* modo de jogo: com ou sem os bichinhos (dá para trocar depois nas opções) */}
+        <AtelierMode />
         <p className="home__note">{t('home.note')}</p>
       </div>
     </div>

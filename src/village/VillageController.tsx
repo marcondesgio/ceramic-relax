@@ -22,7 +22,8 @@ export function VillageController() {
   useEffect(() => {
     restoreVisit()
     return useGameStore.subscribe((s, prev) => {
-      if (s.phase === prev.phase || s.visit || s.village.order) return
+      // ateliê fechado (modo livre): ninguém é chamado
+      if (s.phase === prev.phase || s.visit || s.village.order || !s.settings.atelierOpen) return
       const now = Date.now()
       if ((s.phase === 'prep' || s.phase === 'modeling') && s.nextKnockAt === null) {
         s.setNextKnock(now + FIRST_KNOCK_DELAY)

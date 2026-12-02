@@ -106,7 +106,7 @@ function FinishingHint({ touch }: { touch: boolean }) {
   )
 }
 
-/** Alça selecionada: legenda dos 3 pontos de controle e "Remover" */
+/** Alça selecionada: legenda dos 4 pontos de controle e "Remover" */
 function HandleAdjust() {
   const { t } = useTranslation()
   const selected = useGameStore((s) => s.selectedHandle)
@@ -116,7 +116,7 @@ function HandleAdjust() {
   return (
     <div className="handle-adjust">
       <div className="hint handle-legend">
-        {(['height', 'opening', 'thickness'] as const).map((k, i) => (
+        {(['start', 'end', 'opening', 'thickness'] as const).map((k, i) => (
           <span key={k}>
             <i style={{ background: KNOB_COLORS[i] }} />
             {t(`finishing.knobs.${k}`)}

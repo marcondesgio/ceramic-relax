@@ -10,15 +10,18 @@ import { potteryRuntime } from '../pottery/potteryRuntime'
 import { MOIST_DRYING, clayGive, hydrationRuntime, sampleAt } from '../pottery/hydration'
 import { outerRadiusAt, type Profile } from '../pottery/profile'
 import { MAX_HOLES } from '../pottery/holes'
-import { MAX_HANDLES, clampHandle, handlesRuntime, knobPoints, newHandle } from './handles'
+import { MAX_HANDLES, clampHandle, handleEnds, handleFromEnds, handlesRuntime, knobPoints, newHandle } from './handles'
 import { ribRings } from './rib'
 
 // Acabamento na peça (ainda no torno, que o ripador precisa girando):
-// - pontos de controle da alça selecionada: arrastar muda altura, abertura e espessura;
-// - tocar numa alça seleciona; com uma alça escolhida na barra, tocar na lateral cola a alça;
+// - pontos de controle da alça selecionada: arrastar muda o início, o fim, a abertura e a espessura;
+// - tocar numa alça seleciona; com uma alça escolhida na barra, encostar na lateral e arrastar
+//   do início ao fim cola a alça entre os dois pontos (um toque só cola no tamanho padrão);
 // - ripador: com o torno girando, segurar na lateral cava sulcos em anel.
 
 const MIN_SPIN = 0.05
+/** Quanto o dedo precisa andar para virar "arrastar do início ao fim" (px) */
+const PLACE_DRAG_PX = 12
 const RIB_RATE = 0.07 // profundidade por segundo com o torno no máximo
 const KNOB_HIT_PX = 32 // raio de toque dos pontos de controle (dedo)
 const CURSOR_RADIUS = 0.0875
@@ -48,8 +51,10 @@ export function FinishingController() {
     hover: false,
     pressed: false,
     type: 'mouse',
-    /** ponto de controle sendo arrastado: 0 altura, 1 abertura, 2 espessura */
+    /** ponto de controle sendo arrastado: 0 início, 1 fim, 2 abertura, 3 espessura */
     drag: null as null | { knob: number; x0: number; y0: number; start: HandleRecipe },
+    /** alça sendo colada: começou no ponto tocado e vai até onde o dedo soltar */
+    place: null as null | { index: number; angle: number; y: number; x0: number; y0: number; moved: boolean },
     ribStroke: false,
     spinWarned: false,
   })
@@ -113,10 +118,14 @@ export function FinishingController() {
     const dx = cx - d.x0
     const dy = cy - d.y0
     let next = h0
-    if (d.knob === 0) {
-      // altura: sobe e desce a alça inteira
-      next = { ...h0, v: h0.v - (dy * worldPerPx) / p.height }
-    } else if (d.knob === 1) {
+    if (d.knob === 0 || d.knob === 1) {
+      // início ou fim: a junção segue o dedo pela parede; a outra fica onde está
+      const ends = handleEnds(h0, p)
+      const fixed = d.knob === 0 ? ends.bottom : ends.top
+      const from = d.knob === 0 ? ends.top : ends.bottom
+      const y = pickPiece(cx, cy)?.y ?? from - dy * worldPerPx
+      next = handleFromEnds(h0.shape, p, h0.u * Math.PI * 2, fixed, y, h0)
+    } else if (d.knob === 2) {
       // abertura: o quanto o arrasto anda na direção "para fora da parede" vista na tela
       const k = knobPoints(h0, p)
       const a = toScreen(group.localToWorld(k.opening.clone()), new Vector2())
@@ -132,6 +141,34 @@ export function FinishingController() {
       next = { ...h0, thickness: h0.thickness - dy * worldPerPx * 0.25 }
     }
     s.updateHandle(s.selectedHandle, clampHandle(next))
+  }
+
+  /** Colando a alça: do ponto tocado (início) até o dedo (fim), na mesma linha vertical */
+  const applyPlace = (cx: number, cy: number) => {
+    const st = input.current
+    const pl = st.place
+    const s = useGameStore.getState()
+    const group = potteryRuntime.group
+    const h0 = pl ? s.handles[pl.index] : undefined
+    if (!pl || !h0 || !group) return
+    if (!pl.moved && Math.hypot(cx - pl.x0, cy - pl.y0) < PLACE_DRAG_PX) return
+    pl.moved = true
+    const p = s.profile
+    // o dedo fora da peça (passou da borda) continua valendo pelo arrasto vertical
+    const dist = camera.position.distanceTo(group.getWorldPosition(tmp.v))
+    const worldPerPx = (2 * dist * Math.tan((camera.fov * Math.PI) / 360)) / gl.domElement.clientHeight
+    const y = pickPiece(cx, cy)?.y ?? pl.y - (cy - pl.y0) * worldPerPx
+    s.updateHandle(pl.index, handleFromEnds(h0.shape, p, pl.angle, pl.y, y, h0))
+  }
+
+  /** Junção conferida ao soltar: peça seca ali deixa uma fissurinha (vira craquelado no forno) */
+  const settleJoint = (index: number, placed: boolean) => {
+    const s = useGameStore.getState()
+    const h = s.handles[index]
+    if (!h) return
+    const joint = jointCrack(s.profile, h)
+    if (joint !== (h.joint ?? 0)) s.updateHandle(index, { ...h, joint })
+    if (placed && joint > 0) s.showToast('finishing.toast.jointCrack')
   }
 
   // ---------- ponteiro ----------
@@ -219,14 +256,13 @@ export function FinishingController() {
           s.showToast('finishing.toast.maxHandles')
           return
         }
-        const draft = newHandle(tool, s.profile, hit.angle, hit.y, 0)
-        const joint = jointCrack(s.profile, draft)
+        // começa no tamanho padrão em volta do toque; arrastando, o ponto tocado vira o início
+        // e o dedo leva o fim (a junção é conferida ao soltar)
         s.pushFinishUndo()
-        s.addHandle({ ...draft, joint })
+        s.addHandle(newHandle(tool, s.profile, hit.angle, hit.y, 0))
+        st.place = { index: s.handles.length, angle: hit.angle, y: hit.y, x0: e.clientX, y0: e.clientY, moved: false }
         playEffect('squish', { rate: 1.15, volume: 0.8 })
         if (e.pointerType === 'touch') haptic('tap')
-        // a peça estava seca: a junção fica com uma fissurinha (vira craquelado no forno)
-        if (joint > 0) s.showToast('finishing.toast.jointCrack')
         return
       }
       // tocou fora: tira a seleção
@@ -239,12 +275,17 @@ export function FinishingController() {
       st.x = e.clientX
       st.y = e.clientY
       if (st.drag) applyDrag(e.clientX, e.clientY)
+      if (st.place) applyPlace(e.clientX, e.clientY)
     }
     const onUp = (e: PointerEvent) => {
       if (e.pointerId !== st.pointerId) return
+      // colou a alça ou mudou uma junção de lugar: confere se a parede estava seca ali
+      const settled = st.place ? st.place.index : st.drag && st.drag.knob < 2 ? useGameStore.getState().selectedHandle : null
+      if (settled !== null) settleJoint(settled, !!st.place)
       st.pointerId = null
       st.pressed = false
       st.drag = null
+      st.place = null
       st.ribStroke = false
       if (e.pointerType !== 'mouse') st.hover = false
     }
@@ -275,6 +316,7 @@ export function FinishingController() {
       st.pointerId = null
       st.pressed = false
       st.drag = null
+      st.place = null
       return
     }
     const cursor = potteryRuntime.cursor

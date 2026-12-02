@@ -13,8 +13,8 @@ import { MAX_TUBES, buildTube, handleCurve, handlesReach, handlesRuntime, knobPo
 // Um conjunto fixo de malhas é reaproveitado; os tubos só são refeitos quando a alça
 // ou a forma da peça mudam (no máximo a cada 3 quadros enquanto a forma muda).
 
-/** Cores dos pontos de controle: altura, abertura, espessura (iguais à legenda da interface) */
-export const KNOB_COLORS = ['#B8C3EE', '#AFC8A6', '#F4A08E'] as const
+/** Cores dos pontos de controle: início, fim, abertura, espessura (iguais à legenda da interface) */
+export const KNOB_COLORS = ['#B8C3EE', '#F6D27E', '#AFC8A6', '#F4A08E'] as const
 
 export function PieceHandles({ glazed }: { glazed: boolean }) {
   const clay = useMemo(() => {
@@ -108,9 +108,10 @@ export function PieceHandles({ glazed }: { glazed: boolean }) {
     const sel = s.phase === 'finishing' && s.selectedHandle !== null ? s.handles[s.selectedHandle] : undefined
     if (sel) {
       const k = knobPoints(sel, p)
-      knobs[0].position.copy(k.height)
-      knobs[1].position.copy(k.opening)
-      knobs[2].position.copy(k.thickness)
+      knobs[0].position.copy(k.top)
+      knobs[1].position.copy(k.bottom)
+      knobs[2].position.copy(k.opening)
+      knobs[3].position.copy(k.thickness)
     }
     for (const knob of knobs) knob.visible = !!sel
   })

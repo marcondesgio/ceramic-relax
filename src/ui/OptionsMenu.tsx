@@ -5,6 +5,7 @@ import type { Lang } from '../i18n'
 import { Button } from './Button'
 import { CheckIcon, CloseIcon, GlobeIcon, LoopIcon, MusicIcon, OptionsIcon, PulseIcon, SparkleIcon, VibrateIcon } from './Icons'
 import { useIsTouch } from './useIsTouch'
+import { AtelierMode } from './AtelierMode'
 
 /** Linha com ícone, rótulo (e descrição) e um controle à direita */
 function Row({ icon, label, desc, children }: { icon: ReactNode; label: string; desc?: string; children: ReactNode }) {
@@ -49,7 +50,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
   )
 }
 
-/** Menu de opções: volumes, idioma e conforto. Janela no desktop, folha inferior no celular. */
+/** Menu de opções: volumes, idioma, modo do ateliê e conforto. Janela no desktop, folha inferior no celular. */
 export function OptionsMenu() {
   const { t } = useTranslation()
   const touch = useIsTouch()
@@ -104,6 +105,11 @@ export function OptionsMenu() {
             ))}
           </div>
         </Row>
+        <hr />
+
+        {/* modo de jogo: dá para abrir ou fechar o ateliê no meio do jogo */}
+        <p className="caption">{t('atelier.label')}</p>
+        <AtelierMode compact />
         <hr />
 
         <p className="caption">{t('options.comfort')}</p>

@@ -4,7 +4,22 @@
     "title2": "Atelier",
     "tagline": "um ateliê de cerâmica aconchegante",
     "start": "Começar",
+    "continue": "Continuar peça",
+    "newPiece": "Nova peça",
     "note": "Sem pontuação, sem tempo, sem erro."
+  },
+  "atelier": {
+    "label": "Modo de jogo",
+    "open": "Ateliê aberto",
+    "closed": "Ateliê fechado",
+    "openShort": "Aberto",
+    "closedShort": "Fechado",
+    "openDesc": "Modo vila: os bichinhos batem à porta com encomendas e dão moedinhas.",
+    "closedDesc": "Modo livre: ninguém bate à porta. Só você e a argila, sem encomendas nem moedinhas.",
+    "signOpen": "Aberto",
+    "signClosed": "Fechado",
+    "toastOpen": "Ateliê aberto: os bichinhos podem bater à porta",
+    "toastClosed": "Ateliê fechado: só você e a argila"
   },
   "lang": {
     "label": "Idioma",
@@ -82,7 +97,8 @@
       "tall": "Alta"
     },
     "knobs": {
-      "height": "Altura",
+      "start": "Início",
+      "end": "Fim",
       "opening": "Abertura",
       "thickness": "Espessura"
     },
@@ -96,8 +112,8 @@
       "ribStoppedTouch": "Gire o torno no pedal e segure o dedo na lateral para ripar",
       "ribDesktop": "Segure o clique na lateral da peça para fazer os sulcos",
       "ribTouch": "Segure o dedo na lateral da peça para fazer os sulcos",
-      "placeDesktop": "Clique na lateral da peça para colar a alça",
-      "placeTouch": "Toque na lateral da peça para colar a alça",
+      "placeDesktop": "Na lateral da peça, arraste do início ao fim da alça (ou só clique)",
+      "placeTouch": "Na lateral da peça, arraste do início ao fim da alça (ou só toque)",
       "adjustDesktop": "Arraste os pontinhos para ajustar a alça",
       "adjustTouch": "Arraste os pontinhos para ajustar a alça",
       "fluteDesktop": "Clique na lateral para fazer os gomos · clique de novo para tirar",
@@ -285,12 +301,16 @@
     "special": "Pedido especial",
     "accept": "Aceitar",
     "decline": "Agora não",
+    "closedGoodbye": "Tudo bem! Volto quando o ateliê abrir de novo.",
     "close": "Fechar",
     "orderLabel": "Pedido de {{name}}",
     "anyPiece": "Qualquer peça vale: {{name}} vai adorar.",
     "earned": "+{{coins}} moedinhas · você tem {{total}}",
     "deliver": "Entregar para {{name}}",
     "tookPiece": "{{name}} levou a peça para casa na sacolinha.",
+    "noteOpen": "Ver o pedido de {{name}}",
+    "noteHide": "Esconder o rascunho do pedido",
+    "notePin": "Prender o rascunho na tela",
     "animals": {
       "capi": {
         "name": "Capi",

@@ -73,8 +73,8 @@
   top: auto;
   transform: none;
   left: var(--gap);
-  right: calc(var(--gap) + 128px);
-  bottom: calc(var(--gap) + var(--safe-bottom) + 176px);
+  right: calc(var(--gap) + var(--pedal-room));
+  bottom: calc(var(--gap) + var(--safe-bottom) + var(--picker-room));
   flex-direction: row;
 }
 .hud--touch .finish-picker .tool {
@@ -83,19 +83,24 @@
   min-height: 60px;
 }
 .hud--touch .handle-adjust {
-  bottom: calc(var(--gap) + var(--safe-bottom) + 176px);
+  bottom: calc(var(--gap) + var(--safe-bottom) + var(--picker-room));
   /* à esquerda do pedal, como a barra de ferramentas */
   left: var(--gap);
-  right: calc(var(--gap) + 128px);
+  right: calc(var(--gap) + var(--pedal-room));
   transform: none;
   width: auto;
   max-width: none;
   justify-content: flex-start;
 }
+/* os 4 pontos numa linha só, mais juntinhos (cabem em 320 px) */
 .hud--touch .handle-legend {
-  gap: 10px;
-  padding: 8px 14px;
+  gap: 6px;
+  padding: 8px 10px;
   font-size: 13px;
+  white-space: nowrap;
+}
+.hud--touch .handle-legend span {
+  gap: 4px;
 }
 @media (min-width: 900px) {
   .hud--touch .finish-picker {
